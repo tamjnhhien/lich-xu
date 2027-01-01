@@ -8,6 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
 <link rel="stylesheet" href="<%= h("#{root_prefix}style.css") %>">
+<script>
+/* Chỉ để chọn chiều chuyển động: sang ngày trước thì dán lại thay vì xé. Thiếu đoạn này trang vẫn chạy đúng. */
+addEventListener("pagereveal", function (e) {
+  var from = window.navigation && navigation.activation && navigation.activation.from;
+  var ngay = function (u) { var m = /(\d{4})\/(\d\d)\/(\d\d)\/?(?:index\.html)?$/.exec(new URL(u).pathname); return m ? m[1] + m[2] + m[3] : ""; };
+  if (e.viewTransition && e.viewTransition.types && from && from.url && ngay(from.url) > ngay(location.href) && ngay(location.href)) e.viewTransition.types.add("dan-lai");
+});
+</script>
 </head>
 <body>
 <div class="lx">

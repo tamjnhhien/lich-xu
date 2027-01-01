@@ -238,8 +238,8 @@ class BusinessRulesTest < Minitest::Test
       assert_includes day_html, 'class="btn-in js-print" hidden>'
       assert_includes month_html, 'class="link-btn js-print" hidden>'
       assert_includes day_html, '<a class="btn-xe" href="../../../2027/02/07/">'
-      assert_equal 2, root_html.scan("<script>").length, "index.html chỉ được có tối đa 2 đoạn script nhỏ (đổi ngày VN + nút in)"
-      assert_equal 1, day_html.scan("<script>").length, "Trang ngày chỉ được có 1 đoạn script nhỏ cho nút in"
+      assert_equal 3, root_html.scan("<script>").length, "index.html chỉ được có 3 đoạn script nhỏ (chiều chuyển động + đổi ngày VN + nút in)"
+      assert_equal 2, day_html.scan("<script>").length, "Trang ngày chỉ được có 2 đoạn script nhỏ (chiều chuyển động + nút in)"
       assert_equal 1, month_html.scan("<script>").length, "Trang tháng chỉ được có 1 đoạn script nhỏ cho nút in"
     end
   end

@@ -130,6 +130,7 @@ a:hover {
   background: linear-gradient(#8a2c22, #6f2119 60%, #551811);
   border-radius: 0.8cqw;
   box-shadow: 0 0.8cqw 1.4cqw rgba(43, 33, 24, 0.35);
+  view-transition-name: nep;
 }
 
 .dinh {
@@ -631,29 +632,58 @@ a:hover {
 }
 
 /* ==================== Chuyển động xé tờ bằng CSS View Transitions ==================== */
+/* Nẹp đỏ có tên riêng nên đứng yên trên tường, chỉ tờ giấy bong ra. */
+::view-transition-group(nep) {
+  z-index: 3;
+}
+
+/* Giấy phải đục: bỏ kiểu hòa màu mặc định dành cho hiệu ứng mờ dần. */
+::view-transition-old(to-lich),
+::view-transition-new(to-lich),
+::view-transition-old(nep),
+::view-transition-new(nep) {
+  mix-blend-mode: normal;
+  animation: none;
+  opacity: 1;
+}
+
+::view-transition-old(nep) {
+  display: none;
+}
+
 ::view-transition-old(to-lich) {
   z-index: 2;
   transform-origin: 8% 7%;
-  animation: xe 0.72s cubic-bezier(0.45, 0.05, 0.7, 0.6) forwards;
+  clip-path: polygon(0 7.6%, 4% 7.1%, 9% 7.8%, 15% 7.2%, 22% 7.7%, 29% 7.1%, 37% 7.8%, 45% 7.2%, 54% 7.7%, 62% 7.1%, 70% 7.8%, 79% 7.3%, 87% 7.8%, 94% 7.2%, 103% 7.7%, 103% 103%, 0 103%);
+  animation: xe 0.78s cubic-bezier(0.45, 0.05, 0.7, 0.6) forwards;
 }
 
 ::view-transition-new(to-lich) {
   z-index: 1;
+}
+
+/* Lùi ngày: tờ cũ bay ngược lên dán lại, tờ đang xem nằm yên bên dưới. */
+html:active-view-transition-type(dan-lai)::view-transition-old(to-lich) {
+  z-index: 1;
+  clip-path: none;
   animation: none;
+}
+
+html:active-view-transition-type(dan-lai)::view-transition-new(to-lich) {
+  z-index: 2;
+  transform-origin: 8% 7%;
+  animation: xe 0.62s cubic-bezier(0.3, 0.4, 0.55, 0.95) reverse both;
 }
 
 @keyframes xe {
   0% {
     transform: none;
-    opacity: 1;
   }
   28% {
-    transform: rotate(4.5deg) translate(1%, 1%);
-    opacity: 1;
+    transform: rotate(5deg) translate(1%, 1%);
   }
   100% {
-    transform: translate(-16%, 118vh) rotate(-18deg);
-    opacity: 0;
+    transform: translate(-16%, 118vh) rotate(-19deg);
   }
 }
 
