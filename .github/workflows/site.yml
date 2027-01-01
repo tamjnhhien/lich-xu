@@ -3,6 +3,8 @@ on:
   push: { branches: [main] }
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "10 17 * * *"
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: "site-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 jobs:

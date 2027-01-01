@@ -1,10 +1,16 @@
-# CI chỉ gọi bốn lệnh này. Bên trong dùng ngôn ngữ gì là tùy trang.
+# CI chỉ gọi bốn lệnh này. Bên trong dùng Ruby 3.4 thuần thư viện chuẩn.
 .PHONY: setup check build clean
-setup:   ## cài thư viện
-	@echo "Chưa có thư viện nào"
-check:   ## lint và test
-	node --test "core/**/*.test.mjs"
+
+TODAY ?= $(shell TZ=Asia/Ho_Chi_Minh date +%F)
+
+setup:   ## kiểm tra Ruby đã sẵn sàng
+	ruby -v
+
+check:   ## chạy kiểm thử Minitest
+	ruby -Itest -Icore -e 'Dir.glob("test/*_test.rb").sort.each { |f| require File.expand_path(f) }'
+
 build: clean  ## xuất trang tĩnh vào dist/
-	mkdir -p dist && cp -R web/. dist/
+	ruby bin/lich --today "$(TODAY)" --out dist
+
 clean:
 	rm -rf dist
