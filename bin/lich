@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "date"
+require "erb"
+require "fileutils"
+require "optparse"
+require_relative "../core/lich_xu"
+
+today_str = nil
+out_dir = "dist"
+
+OptionParser.new do |opts|
+  opts.banner = "Cách dùng: ruby bin/lich --today YYYY-MM-DD --out dist"
+  opts.on("--today DATE", "Ngày hôm nay theo dạng YYYY-MM-DD") { |v| today_str = v }
+  opts.on("--out DIR", "Thư mục xuất trang tĩnh") { |v| out_dir = v }
+end.parse!
+
+raise ArgumentError, "Thiếu tham số --today YYYY-MM-DD" unless today_str
+
+today = Date.iso8601(today_str)
+easter_date = LichXu.easter(today.year)
+
+template = ERB.new(<<~HTML)
+  <!doctype html>
+  <html lang="vi">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch Xứ</title>
+  </head>
+  <body>
+  <main>
+    <h1>Lịch Xứ</h1>
+    <p>Hôm nay: <%= ERB::Util.html_escape(today.iso8601) %></p>
+    <p>Lễ Phục Sinh <%= today.year %>: <%= ERB::Util.html_escape(easter_date.iso8601) %></p>
+  </main>
+  </body>
+  </html>
+HTML
+
+FileUtils.mkdir_p(out_dir)
+File.write(File.join(out_dir, "index.html"), template.result(binding))
