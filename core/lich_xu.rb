@@ -1,11 +1,19 @@
 # frozen_string_literal: true
 
-require "date"
-require "erb"
-require "fileutils"
+require_relative "models"
+require_relative "easter"
+require_relative "lunar"
+require_relative "calendar"
+require_relative "parish"
+require_relative "ics"
 
 module LichXu
   def self.easter(year)
-    Date.new(year, 3, 28) # placeholder cho bước thử đường ống
+    Easter.compute(Integer(year))
+  end
+
+  def self.lunar(date)
+    d = date.is_a?(Date) ? date : Date.iso8601(date.to_s)
+    LunarCalendar.from_date(d)
   end
 end
