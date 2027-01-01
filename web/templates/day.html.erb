@@ -119,13 +119,13 @@
         <a class="link-chu" href="#ics">Thêm vào lịch điện thoại</a>
       </nav>
 
-      <details id="ics" class="hop-ics">
-        <summary>Tải tệp lịch (.ics)</summary>
-        <ul>
-          <li><a href="<%= h("#{root_prefix}le-#{date.year}.ics") %>"><%= h("Lễ phụng vụ năm #{date.year} (le-#{date.year}.ics)") %></a></li>
-          <li><a href="<%= h("#{root_prefix}sinh-hoat.ics") %>"><%= h("Sinh hoạt #{parish_name} (sinh-hoat.ics)") %></a></li>
-        </ul>
-      </details>
+      <section id="ics" class="hop-ics" aria-label="Tải tệp lịch điện thoại">
+        <p>
+          <span>Tải tệp lịch:</span>
+          <a href="<%= h("#{root_prefix}le-#{date.year}.ics") %>"><%= h("Lễ năm #{date.year} (.ics)") %></a>
+          <a href="<%= h("#{root_prefix}sinh-hoat.ics") %>"><%= h("Sinh hoạt giáo xứ (.ics)") %></a>
+        </p>
+      </section>
 
       <footer class="chan-trang">
         <p>Khi khác với lịch của giáo phận, xin theo lịch giáo phận.</p>

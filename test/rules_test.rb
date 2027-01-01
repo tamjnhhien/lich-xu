@@ -226,4 +226,21 @@ class BusinessRulesTest < Minitest::Test
       assert_includes File.read(File.join(dir, "2027", "02", "index.html"), encoding: "UTF-8"), disclaimer
     end
   end
+
+  def test_works_without_javascript_and_keeps_scripts_minimal
+    Dir.mktmpdir do |dir|
+      LichXu::Site.new(today: Date.new(2027, 2, 6), out_dir: dir, years: [2027]).build
+
+      root_html = File.read(File.join(dir, "index.html"), encoding: "UTF-8")
+      day_html = File.read(File.join(dir, "2027", "02", "06", "index.html"), encoding: "UTF-8")
+      month_html = File.read(File.join(dir, "2027", "02", "index.html"), encoding: "UTF-8")
+
+      assert_includes day_html, 'class="btn-in js-print" hidden>'
+      assert_includes month_html, 'class="link-btn js-print" hidden>'
+      assert_includes day_html, '<a class="btn-xe" href="../../../2027/02/07/">'
+      assert_equal 2, root_html.scan("<script>").length, "index.html chỉ được có tối đa 2 đoạn script nhỏ (đổi ngày VN + nút in)"
+      assert_equal 1, day_html.scan("<script>").length, "Trang ngày chỉ được có 1 đoạn script nhỏ cho nút in"
+      assert_equal 1, month_html.scan("<script>").length, "Trang tháng chỉ được có 1 đoạn script nhỏ cho nút in"
+    end
+  end
 end

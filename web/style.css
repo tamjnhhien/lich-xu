@@ -76,7 +76,7 @@ a:hover {
 
 .khoi {
   position: relative;
-  width: min(100%, calc((100vh - 66px) * 0.707), 640px);
+  width: min(92vw, calc((100vh - 66px) * 0.707), 640px);
   min-width: 300px;
   container-type: inline-size;
 }
@@ -479,29 +479,23 @@ a:hover {
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid var(--rule-side);
-  font-size: 18px;
+  font-size: 17.5px;
 }
 
-.hop-ics summary {
-  cursor: pointer;
-  font-weight: 600;
-  min-height: 36px;
+.hop-ics p {
+  margin: 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   align-items: center;
-}
-
-.hop-ics ul {
-  margin: 6px 0 0;
-  padding-left: 20px;
-}
-
-.hop-ics li {
-  margin: 4px 0;
 }
 
 .hop-ics a {
   color: var(--ink);
   text-underline-offset: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .hop-ics a:hover {
