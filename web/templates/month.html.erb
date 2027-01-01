@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= h("#{month_name(month)} #{year} — Lịch Xứ") %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
+<link rel="stylesheet" href="<%= h("#{root_prefix}style.css") %>">
+</head>
+<body>
+<div class="lx">
+  <main class="thang">
+    <div class="dau-thang">
+      <h1><%= h("#{month_name(month)} #{year}") %></h1>
+      <span class="am-thang"><%= h(month_lunar_header) %></span>
+      <nav class="nut-thang khongin" aria-label="Điều hướng tờ tháng">
+        <% if prev_month %>
+          <a class="link-chu" href="<%= h(month_href(prev_month[0], prev_month[1], root_prefix)) %>"><%= h(prev_month[0] == year ? month_name(prev_month[1]) : "#{month_name(prev_month[1])} #{prev_month[0]}") %></a>
+        <% end %>
+        <% if next_month %>
+          <a class="link-chu" href="<%= h(month_href(next_month[0], next_month[1], root_prefix)) %>"><%= h(next_month[0] == year ? month_name(next_month[1]) : "#{month_name(next_month[1])} #{next_month[0]}") %></a>
+        <% end %>
+        <button type="button" class="link-btn js-print" hidden>In tờ tháng, khổ A4 ngang</button>
+        <a class="link-chu" href="<%= h(day_href(return_day_iso, root_prefix)) %>">Về tờ ngày</a>
+      </nav>
+    </div>
+
+    <div class="luoi">
+      <% weekdays.each do |wname| %>
+        <div class="dauthu"><%= h(wname) %></div>
+      <% end %>
+
+      <% leading_blanks.times do %>
+        <div class="o trongo" aria-hidden="true"></div>
+      <% end %>
+
+      <% cells.each do |cell| %>
+        <a class="<%= cell[:classes] %>" href="<%= h(day_href(cell[:day].date, root_prefix)) %>" aria-label="<%= h(cell[:aria]) %>" style="--mau-ao: <%= h(color_hex(cell[:day].color)) %>">
+          <strong class="o-so"><%= cell[:day_num] %></strong>
+          <span class="o-am"><%= h(cell[:lunar_short]) %></span>
+          <% unless cell[:title].empty? %>
+            <span class="o-ten<%= ' dam' if cell[:bold] %>"><%= h(cell[:title]) %></span>
+          <% end %>
+          <% cell[:one_offs].each do |ev| %>
+            <span class="o-viec-rieng"><%= h("#{ev.start} #{ev.title}") %></span>
+          <% end %>
+        </a>
+      <% end %>
+    </div>
+
+    <footer class="chu-thich-thang">
+      <p>Màu số theo áo lễ, vàng là áo trắng. Số nhỏ là âm lịch. <%= h(parish_name) %>. Khi khác với lịch của giáo phận, xin theo lịch giáo phận.</p>
+    </footer>
+  </main>
+</div>
+<script>
+document.querySelectorAll(".js-print").forEach(function (btn) {
+  btn.hidden = false;
+  btn.addEventListener("click", function () { window.print(); });
+});
+</script>
+</body>
+</html>

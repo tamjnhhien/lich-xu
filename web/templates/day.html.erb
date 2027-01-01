@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= h("#{day.title} — #{day_short_vn(day.date)} — Lịch Xứ") %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
+<link rel="stylesheet" href="<%= h("#{root_prefix}style.css") %>">
+</head>
+<body>
+<div class="lx">
+  <div class="phong">
+    <main class="khoi">
+      <article class="to duoi" style="--mau-ao: <%= h(color_hex(day.color)) %>; --da-xe: <%= day_number - 1 %>">
+        <div class="mep-rach" aria-hidden="true"></div>
+        <div class="nep" aria-hidden="true">
+          <span class="dinh dinh-trai"></span>
+          <span class="dinh dinh-phai"></span>
+        </div>
+
+        <div class="dau-to">
+          <span><%= h(month_name(date.month)) %></span>
+          <svg class="huy-hieu" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="<%= h(emblem_path(day)) %>" fill="none" stroke="var(--mau-ao)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="nam"><%= date.year %></span>
+        </div>
+
+        <div class="so-ngay"><%= date.day %></div>
+        <p class="thu-ngay"><%= h(weekday_name(date)) %></p>
+        <div class="ke-doi" aria-hidden="true"></div>
+
+        <h2 class="ten-le<%= ' dai' if day.title.length > 34 %>"><%= h(day.title) %></h2>
+        <p class="dong-phu"><%= h(subtitle_for(day)) %></p>
+        <% unless notes.empty? %>
+          <p class="ghi-chu"><%= h(notes.join(" ")) %></p>
+        <% end %>
+
+        <div class="dem" aria-hidden="true"></div>
+
+        <div class="chan-to<%= ' nhieu-viec' if agenda.length > 3 %>">
+          <div class="am-lich">
+            <span class="am-nhan">Âm lịch</span>
+            <strong class="am-ngay<%= ' am-do' if lunar_highlight?(day.lunar) %>"><%= h(lunar_day_label(day.lunar)) %></strong>
+            <span class="am-chi-tiet"><%= h(lunar_month_label(day.lunar)) %><br><%= h("năm #{day.lunar.year}") %></span>
+          </div>
+
+          <ul class="ds-viec">
+            <% agenda.each do |item| %>
+              <li><strong><%= h(item.start) %></strong><span><%= h(item.title) %></span></li>
+            <% end %>
+          </ul>
+        </div>
+
+        <% if next_day %>
+          <a class="goc" href="<%= h(day_href(next_day.date, root_prefix)) %>" aria-label="<%= h("Xé tờ, sang #{weekday_name(Date.iso8601(next_day.date))} #{day_short_vn(next_day.date)}") %>">
+            <span aria-hidden="true"></span>
+          </a>
+        <% end %>
+      </article>
+    </main>
+
+    <aside class="ben" aria-label="Thông tin giáo xứ và điều hướng">
+      <h1>Lịch Xứ</h1>
+      <p class="mo-ta-xu"><%= h("#{parish_name}, sinh hoạt là dữ liệu ví dụ") %></p>
+
+      <% if grouped_shortages.any? %>
+        <section class="hop-thieu" aria-labelledby="tieu-de-thieu">
+          <h2 id="tieu-de-thieu">Còn thiếu người</h2>
+          <% grouped_shortages.each do |group| %>
+            <p>
+              <strong><%= h("#{when_label(group[:days_left])}, #{group[:title]} lúc #{group[:start]}") %></strong><br>
+              <%= h("Cần thêm #{group[:needs].join(', ')}") %>
+            </p>
+          <% end %>
+        </section>
+      <% else %>
+        <p class="du-nguoi">Các ca từ nay tới ba ngày nữa đã đủ người.</p>
+      <% end %>
+
+      <% if duty_items.any? %>
+        <section class="muc-ben" aria-labelledby="tieu-de-ca">
+          <h2 id="tieu-de-ca">Ca trực hôm nay</h2>
+          <% duty_items.each do |item| %>
+            <p>
+              <strong><%= h("#{item[:title]} lúc #{item[:start]}") %></strong><br>
+              <%= h(item[:summary]) %>
+            </p>
+          <% end %>
+        </section>
+      <% end %>
+
+      <% if upcoming.any? %>
+        <section class="muc-ben muc-sap-toi" aria-labelledby="tieu-de-sap-toi">
+          <h2 id="tieu-de-sap-toi">Sắp tới</h2>
+          <% upcoming.each do |up| %>
+            <a class="link-sap-toi" href="<%= h(day_href(up[:day].date, root_prefix)) %>">
+              <span class="bao-lau"><%= h(when_label(up[:days_left])) %></span>
+              <span><strong><%= h(up[:day].title) %></strong><br><%= h("#{weekday_name(up[:date])} #{day_short_vn(up[:day].date)}") %></span>
+            </a>
+          <% end %>
+        </section>
+      <% end %>
+
+      <div class="hang-nut">
+        <% if next_day %>
+          <a class="btn-xe" href="<%= h(day_href(next_day.date, root_prefix)) %>">Xé tờ này</a>
+        <% end %>
+        <button type="button" class="btn-in js-print" hidden>In tờ này, khổ A4</button>
+      </div>
+
+      <nav class="hang-link" aria-label="Xem ngày khác và tải lịch">
+        <% if prev_day %>
+          <a class="link-chu" href="<%= h(day_href(prev_day.date, root_prefix)) %>">Dán lại tờ trước</a>
+        <% end %>
+        <a class="link-chu" href="<%= h(month_href(date.year, date.month, root_prefix)) %>">Cả tháng</a>
+        <a class="link-chu" href="#ics">Thêm vào lịch điện thoại</a>
+      </nav>
+
+      <details id="ics" class="hop-ics">
+        <summary>Tải tệp lịch (.ics)</summary>
+        <ul>
+          <li><a href="<%= h("#{root_prefix}le-#{date.year}.ics") %>"><%= h("Lễ phụng vụ năm #{date.year} (le-#{date.year}.ics)") %></a></li>
+          <li><a href="<%= h("#{root_prefix}sinh-hoat.ics") %>"><%= h("Sinh hoạt #{parish_name} (sinh-hoat.ics)") %></a></li>
+        </ul>
+      </details>
+
+      <footer class="chan-trang">
+        <p>Khi khác với lịch của giáo phận, xin theo lịch giáo phận.</p>
+      </footer>
+    </aside>
+  </div>
+</div>
+<% if is_root_index %>
+<script>
+(function () {
+  var built = "<%= h(today_iso) %>";
+  var years = <%= years_json %>;
+  var parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  var map = {};
+  parts.forEach(function (p) { map[p.type] = p.value; });
+  var now = map.year + "-" + map.month + "-" + map.day;
+  if (now !== built && years.indexOf(Number(map.year)) !== -1) {
+    window.location.replace("./" + map.year + "/" + map.month + "/" + map.day + "/");
+  }
+})();
+</script>
+<% end %>
+<script>
+document.querySelectorAll(".js-print").forEach(function (btn) {
+  btn.hidden = false;
+  btn.addEventListener("click", function () { window.print(); });
+});
+</script>
+</body>
+</html>

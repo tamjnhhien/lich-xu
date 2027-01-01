@@ -6,6 +6,7 @@ require_relative "lunar"
 require_relative "calendar"
 require_relative "parish"
 require_relative "ics"
+require_relative "site"
 
 module LichXu
   def self.easter(year)
